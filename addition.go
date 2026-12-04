@@ -1,40 +1,38 @@
 package main
 
-import "fmt"
-
-func addition() {
-	var n int
-	var number float64
-	var sum float64
-
-	fmt.Print("How many numbers do you want to add? ")
-
-	_, err := fmt.Scan(&n)
-	if err != nil {
-		fmt.Println("Input error")
-		return
-	}
-
-	if n == 0 {
-		fmt.Println("Maths error")
-		return
-	}
-
-	for i := 1; i <= n; i++ {
-		fmt.Printf("Enter number %d: ", i)
-
-		_, err := fmt.Scan(&number)
-		if err != nil {
-			fmt.Println("Input error")
-			return
-		}
-
-		sum += number
-	}
-
-	fmt.Println("The total sum is:", sum)
-}
+import (
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"strconv"
+)
 
 func main() {
-	addition()
+	if err := run(os.Args[1:], os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string, output io.Writer) error {
+	if len(args) < 2 {
+		return errors.New("usage: go run . <add|sub|mul|div|percent> <number> [number ...]")
+	}
+
+	numbers := make([]float64, 0, len(args)-1)
+	for _, argument := range args[1:] {
+		number, err := strconv.ParseFloat(argument, 64)
+		if err != nil {
+			return fmt.Errorf("invalid number %q", argument)
+		}
+		numbers = append(numbers, number)
+	}
+
+	result, err := Calculate(args[0], numbers)
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintf(output, "Result: %.10g\n", result)
+	return err
 }

@@ -1,3 +1,3 @@
-module simple_cal
+module github.com/So-Prince/simple-calculator
 
-go 1.22.2
+go 1.22
